@@ -1,0 +1,133 @@
+{
+  "$schema": "grouped-clock-transit-board/1.0",
+  "name": "Grouped Board (clock times) — Home Transit Display",
+  "description": "Frame-perfect layout spec for the locked all-lines board on a Waveshare ESP32-S3 PhotoPainter (800x480, 6-color Spectra E Ink). Comprehensive (every route+direction on screen at once), static (no pagination/rotation), refreshed rarely and only on meaningful change. Coordinates are absolute pixels, origin top-left (x 0..799, y 0..479), measured from the rendered reference. The PNGs in /reference are authoritative for pixels; this file is authoritative for structure, anchors, typography, and logic.",
+
+  "canvas": { "width": 800, "height": 480, "origin": "top-left", "background": "white", "margins": { "left": 40, "right": 40 } },
+
+  "palette": {
+    "note": "Only these six may touch the framebuffer. Map each to your Spectra color index (verify against your panel datasheet).",
+    "white":  { "rgb": [255,255,255], "hex": "#FFFFFF" },
+    "black":  { "rgb": [0,0,0],       "hex": "#000000" },
+    "red":    { "rgb": [232,56,79],   "hex": "#E8384F" },
+    "yellow": { "rgb": [245,197,66],  "hex": "#F5C542" },
+    "blue":   { "rgb": [59,125,216],  "hex": "#3B7DD8" },
+    "green":  { "rgb": [76,175,80],   "hex": "#4CAF50" }
+  },
+
+  "fonts": {
+    "display": {
+      "family": "Inter Tight", "source": "Google Fonts, SIL OFL 1.1",
+      "usedFor": "route names, badge glyphs, clock times",
+      "weights": [400, 500, 600, 700]
+    },
+    "mono": {
+      "family": "JetBrains Mono", "source": "SIL OFL 1.1",
+      "usedFor": "header address, NOW stamp, direction lines",
+      "weights": [400],
+      "caveat": "The reference PNGs rendered mono with the platform ui-monospace fallback; bake JetBrains Mono on-device. ~1px metric drift on these labels is fine."
+    }
+  },
+
+  "oneBitTextWarning": {
+    "critical": true,
+    "issue": "This panel is 1-bit per channel — there is NO gray and NO anti-aliasing. Hierarchy in this design is carried by SIZE and WEIGHT only, never by opacity/tint. (An earlier draft used 50%-opacity gray for the secondary time; that was removed because gray cannot render here.)",
+    "smallText": "The 12px direction labels and 16px secondary clock times are near the 1-bit legibility floor at 127 DPI. Do NOT scale a vector font and threshold it — thin strokes will break up (you can see this in the reference PNGs, which are threshold-quantized browser renders). Bake hinted BITMAP fonts at each exact pixel size so stems stay solid. If on-device legibility is poor, raising the 12px labels to 13–14px and the 16px secondary to 18px is an acceptable, layout-safe adjustment.",
+    "quantization": "If you ever quantize a rendered image, route low-saturation (gray) pixels to black/white by luminance and only saturated pixels to the chroma colors — naive nearest-RGB tints black text green on this palette."
+  },
+
+  "layout": {
+    "header": {
+      "address":   { "role": "configured address / colophon", "text": "DYNAMIC e.g. '250 KING ST'", "x": 40, "yTop": 28, "font": "display", "sizePx": 13, "weight": 600, "letterSpacingPx": 4.42, "textTransform": "uppercase", "color": "black", "anchor": "top-left" },
+      "nowStamp":  { "role": "current time anchor (lets the reader convert clock times to 'how long')", "text": "'NOW HH:MM' (+ ' · RECONNECTING' when stale)", "rightEdgeX": 760, "yTop": 29.5, "font": "mono", "sizePx": 11, "weight": 400, "letterSpacingPx": 1.98, "color": "black", "anchor": "top-right" },
+      "rule":      { "type": "hairline 1px", "x": 40, "y": 60, "w": 720, "color": "black" }
+    },
+
+    "body": {
+      "comment": "Five route groups stacked in equal bands. Each group = one route (badge + name) on the left and its TWO directions on the right, each direction showing the next clock time (large) and the following one (small).",
+      "region": { "xLeft": 40, "xRight": 760, "yTop": 78, "yBottom": 450 },
+      "groupCount": 5,
+      "groupOrder": ["N", "T", "15", "30", "45"],
+      "bandPitchPx": 74.4,
+      "bandTops": [78, 152.4, 226.8, 301.2, 375.6],
+      "groupSeparatorRule": { "comment": "1px solid black on the TOP of groups 2–5 (not group 1), full content width.", "xLeft": 40, "xRight": 760, "thicknessPx": 1, "color": "black", "yPositions": [152.4, 226.8, 301.2, 375.6] },
+
+      "bandTemplate": {
+        "comment": "Offsets relative to the band's top edge. Left identity block is vertically centered against the two stacked direction rows.",
+        "routeBadge": {
+          "shape": "filled square, 42x42 px, no corner radius — IDENTICAL for every route",
+          "x": 40, "yOffsetFromBandTop": 16,
+          "fill": "route color (see data.routeColors)",
+          "glyph": { "text": "route id ('N','T','15','30','45')", "font": "display", "weight": 700, "sizePx": 23.1, "centered": true, "color": "white on blue/red/green; black on yellow" }
+        },
+        "routeName": {
+          "text": "DYNAMIC destination label without route id (e.g. 'Judah', 'Bayview Hunters')",
+          "x": 98, "yOffsetFromBandTop_boxTop": 25.45,
+          "font": "display", "sizePx": 22, "weight": 600, "letterSpacingPx": -0.33, "color": "black",
+          "constraint": "single line — the name column (x98→x268, ~170px) holds the longest current name ('Bayview Hunters') at this size. Do not wrap.",
+          "verticalAlign": "optically centered with the badge"
+        },
+        "directionRows": {
+          "comment": "Two rows per band (the two directions). Offsets are for row A; row B is +37.5px.",
+          "rowPitchPx": 37.5,
+          "intraGroupRule": { "type": "1px DOTTED black between the two direction rows", "yOffsetFromBandTop": 37, "xLeft": 292, "xRight": 760 },
+          "directionLabel": {
+            "text": "'HEADSIGN · PLACE' (e.g. 'OUTBOUND · OCEAN BEACH') — solid black, one weight",
+            "x": 292, "yOffsetFromBandTop_boxTop_rowA": 10.75,
+            "font": "mono", "sizePx": 12, "weight": 400, "letterSpacingPx": 1.44, "textTransform": "uppercase", "color": "black",
+            "verticalAlign": "centered in its row"
+          },
+          "nextTime": {
+            "role": "next catchable departure — the prominent value",
+            "text": "clock time 'H:MM'",
+            "column": { "xLeft": 598, "widthPx": 92, "align": "right", "rightEdgeX": 690 },
+            "yOffsetFromBandTop_boxTop_rowA": 0,
+            "font": "display", "sizePx": 30, "weight": 500, "letterSpacingPx": -0.6, "color": "black",
+            "emptyState": "draw '—' if no catchable departure"
+          },
+          "followingTime": {
+            "role": "the departure after next — backup, secondary by SIZE only (no gray)",
+            "text": "clock time 'H:MM' (omit if none)",
+            "column": { "xLeft": 690, "widthPx": 70, "align": "right", "rightEdgeX": 760 },
+            "yOffsetFromBandTop_boxTop_rowA": 13.5,
+            "font": "display", "sizePx": 16, "weight": 400, "letterSpacingPx": -0.16, "color": "black"
+          }
+        }
+      }
+    }
+  },
+
+  "data": {
+    "routeColors": { "N": "blue", "T": "red", "15": "green", "30": "yellow", "45": "yellow", "note": "30 and 45 are both yellow; the badge number disambiguates." },
+    "rowSchema": { "route": "id for the badge", "name": "destination label without route id", "headsign": "first part of direction (e.g. 'Outbound')", "place": "second part (e.g. 'Ocean Beach')", "stop": "stop name", "walk": "integer minutes to walk to this stop", "arrivals": "ascending array of predicted arrival minutes from now" },
+    "clockTimeModel": {
+      "why": "On a slow-refresh panel a countdown ('4 MIN') goes stale and lies between repaints. An absolute clock time ('10:46') stays correct no matter when it is read. This is the core reason the board uses clock times.",
+      "compute": "shownTime = now + arrivalMinutes, formatted H:MM (24h or 12h per locale). 'now' comes from the device RTC/NTP.",
+      "perDirection": "Show up to TWO catchable departures: the soonest (large) and the one after (small). Two gives a backup so the row stays useful even right after the first departs — which is what lets the panel refresh infrequently."
+    },
+    "catchableFilter": {
+      "rule": "An arrival is catchable iff arrivalMinutes >= walkMinutes. Filter BEFORE picking the two shown times.",
+      "pseudocode": "catchable = arrivals.filter(m => m >= walk); shown = catchable.slice(0,2).map(m => clock(now+m));",
+      "rationale": "Silently hide departures you can't physically reach (no strikethroughs). If a direction has no catchable departure, show '—'."
+    }
+  },
+
+  "refreshStrategy": {
+    "comment": "The board is comprehensive and static; the panel does a full ~20–25s flashy repaint with no partial mode, so repaint RARELY and only on meaningful change.",
+    "model": "event-driven, not timed",
+    "rules": [
+      "Recompute predictions cheaply in the background (e.g. every 60s) WITHOUT repainting.",
+      "Trigger a repaint only when a SHOWN value would change: the soonest departure in any direction has passed its catchable threshold (so a new time must take its place), OR a shown clock time itself changed by >= 1 min due to updated predictions.",
+      "Floor the cadence: never repaint more than once per few minutes; prefer batching several pending changes into one repaint.",
+      "Quiet hours / refresh-on-motion overnight to spare the panel (frequent full refreshes age it).",
+      "Because times are absolute clock values, the board remains CORRECT between repaints — it is never 'N minutes behind'."
+    ],
+    "staleState": "If a data fetch fails, append ' · RECONNECTING' to the NOW stamp; leave the last-known times in place (they're clock times, still meaningful)."
+  },
+
+  "rendering": {
+    "groundTruth": "Diff against /reference/board-fresh.png and board-stale.png — exactly 800×480, only the 6 palette colors.",
+    "antialiasing": "Render glyphs directly to black; no AA, no subpixel.",
+    "fonts": "Bake hinted bitmap fonts at the exact px sizes (see oneBitTextWarning)."
+  }
+}

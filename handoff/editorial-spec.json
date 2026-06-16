@@ -1,0 +1,176 @@
+{
+  "$schema": "editorial-transit-display/1.0",
+  "name": "Editorial — Home Transit Display",
+  "description": "Frame-perfect layout spec for the Editorial variant on a Waveshare ESP32-S3 PhotoPainter (800x480, 6-color Spectra E Ink). All coordinates are absolute pixels, origin at top-left (x: 0..799, y: 0..479). Y increases downward. Values were measured from the rendered reference, not transcribed from CSS. The PNGs in /reference are the authoritative pixel ground-truth; this file is authoritative for structure, anchors, and typography.",
+
+  "canvas": { "width": 800, "height": 480, "origin": "top-left", "background": "white" },
+
+  "palette": {
+    "note": "These six are the only colors that may touch the framebuffer. Map each to your Spectra panel's color index. Indices below are the common Waveshare 6-color order; verify against your panel's datasheet.",
+    "white":  { "rgb": [255, 255, 255], "hex": "#FFFFFF", "spectraIndex": 1 },
+    "black":  { "rgb": [0, 0, 0],       "hex": "#000000", "spectraIndex": 0 },
+    "red":    { "rgb": [232, 56, 79],   "hex": "#E8384F", "spectraIndex": 3 },
+    "yellow": { "rgb": [245, 197, 66],  "hex": "#F5C542", "spectraIndex": 2 },
+    "blue":   { "rgb": [59, 125, 216],  "hex": "#3B7DD8", "spectraIndex": 5 },
+    "green":  { "rgb": [76, 175, 80],   "hex": "#4CAF50", "spectraIndex": 4 }
+  },
+
+  "fonts": {
+    "display": {
+      "family": "Inter Tight",
+      "source": "https://fonts.google.com/specimen/Inter+Tight (SIL OFL 1.1, embeddable)",
+      "usedFor": "hero numerals, route names, badge glyphs, 'MIN' label, title",
+      "weights": [300, 600, 700],
+      "note": "Hero numerals use weight 300 with tight tracking; this is the single most important glyph set to bake carefully. Bake at the exact pixel sizes listed per-element."
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "source": "https://www.jetbrains.com/lp/mono/ (SIL OFL 1.1, embeddable)",
+      "usedFor": "direction line, 'then X min · walk' line, timestamp",
+      "weights": [400, 700],
+      "caveat": "The browser reference rendered the mono text with the platform ui-monospace fallback, NOT JetBrains Mono. For firmware, bake JetBrains Mono — metrics differ by ~1px on these small labels, which is acceptable (they are not hero elements). If you want the reference PNGs to match exactly, re-render with JetBrains Mono forced."
+    }
+  },
+
+  "layout": {
+    "leftRail": {
+      "comment": "A narrow vertical chrome rail. ALL three pieces read vertically (bottom-to-top, i.e. CSS writing-mode vertical-rl + rotate 180deg). Glyph baseline runs along the left edge.",
+      "title": {
+        "role": "address / colophon",
+        "text": "DYNAMIC (configured address, e.g. '250 KING ST')",
+        "anchor": "top-left of rail",
+        "x": 28, "yTop": 28,
+        "orientation": "vertical, reads bottom-to-top",
+        "font": "display", "sizePx": 11, "weight": 600,
+        "letterSpacingPx": 3.52, "textTransform": "uppercase",
+        "color": "black"
+      },
+      "pageIndicator": {
+        "role": "which page of the rotation is showing",
+        "anchor": "bottom group, sits directly above the timestamp",
+        "geometry": "vertical stack of squares, 5x5 px each, 6px vertical gap, horizontally centered in the rail (center x ≈ 39)",
+        "activeSquare": "filled black",
+        "inactiveSquare": "1px black border, white fill",
+        "order": "top square = page 1; current page = filled",
+        "exampleForFourPages": { "totalHeightPx": 38, "yTop": 300, "yBottom": 338 }
+      },
+      "timestamp": {
+        "role": "freshness stamp",
+        "text": "'UPDATED HH:MM' when fresh; 'RECONNECTING' when stale",
+        "anchor": "bottom-left of rail (glyph column bottom = y 452)",
+        "x": 28, "yBottom": 452,
+        "orientation": "vertical, reads bottom-to-top",
+        "font": "mono", "sizePx": 10, "weight": 400,
+        "letterSpacingPx": 1.8, "color": "black"
+      }
+    },
+
+    "divider": {
+      "role": "separates rail from content",
+      "type": "hairline rule, 1px",
+      "x": 76, "yTop": 28, "yBottom": 452, "thicknessPx": 1, "color": "black"
+    },
+
+    "rows": {
+      "comment": "The content area holds up to 3 route rows in equal-height bands. Each band shows ONE route+direction: its meta on the left, the next catchable arrival as a hero numeral on the right.",
+      "region": { "xLeft": 108, "xRight": 764, "yTop": 28, "yBottom": 452 },
+      "count": 3,
+      "bandPitchPx": 141.33,
+      "bandTops": [28, 169.33, 310.67],
+      "separatorRule": {
+        "comment": "1px black rule on the BOTTOM of bands 1 and 2 only (not band 3). Spans the content width.",
+        "xLeft": 108, "xRight": 764, "thicknessPx": 1, "color": "black",
+        "yPositions": [169.33, 310.67]
+      },
+      "bandTemplate": {
+        "comment": "Offsets are relative to the band's top edge. The left meta block is vertically centered within the band; the values below are the measured result for the 3-line meta block.",
+        "routeBadge": {
+          "shape": "filled square, 28x28 px, no corner radius",
+          "x": 108, "yOffsetFromBandTop": 37.16,
+          "fill": "the route's color (see data.routeColors)",
+          "glyph": {
+            "text": "route id (e.g. 'N', 'T', '15')",
+            "font": "display", "weight": 700,
+            "sizePx": 15.4, "comment": "≈ 0.55 × badge size; centered both axes",
+            "color": "white for blue/red/green badges; black for yellow badges"
+          }
+        },
+        "routeName": {
+          "text": "DYNAMIC destination name without the route id (e.g. 'Judah')",
+          "x": 148, "yOffsetFromBandTop": 38.16,
+          "font": "display", "sizePx": 22, "weight": 600,
+          "letterSpacingPx": -0.22, "color": "black",
+          "verticalAlign": "optically centered with the badge"
+        },
+        "directionLine": {
+          "text": "DYNAMIC direction (e.g. 'OUTBOUND · OCEAN BEACH')",
+          "x": 148, "yOffsetFromBandTop": 71.16,
+          "font": "mono", "sizePx": 11, "weight": 400,
+          "letterSpacingPx": 2.42, "textTransform": "uppercase", "color": "black"
+        },
+        "secondaryLine": {
+          "comment": "The arrival AFTER the hero one, plus the walk time. Mixed weight: the minute number is weight 700, the rest weight 400.",
+          "text": "'then {N} min · {walk}′ walk'",
+          "x": 148, "yOffsetFromBandTop": 90.16,
+          "font": "mono", "sizePx": 11,
+          "letterSpacingPx": 0.44, "color": "black",
+          "weightDefault": 400, "weightOfMinuteNumber": 700,
+          "omitWhen": "there is no second catchable arrival"
+        },
+        "heroNumeral": {
+          "comment": "The next catchable arrival, in minutes. THE focal element. Right-anchored as a group with the 'MIN' label.",
+          "text": "DYNAMIC integer minutes; em-dash '—' if none catchable",
+          "font": "display", "sizePx": 96, "weight": 300,
+          "letterSpacingPx": -3.84, "lineHeightPx": 81.6,
+          "color": "black",
+          "anchor": "baseline-aligned with the MIN label; the numeral+MIN group is right-anchored",
+          "groupRightEdgeX": 764,
+          "gapToMinLabelPx": 8,
+          "yOffsetFromBandTop_boxTop": 28.2,
+          "digitWidthNote": "1-digit ≈ 53px wide, 2-digit ≈ 95px wide. Because the group is right-anchored, the numeral grows leftward; its right edge stays fixed relative to the gap+MIN."
+        },
+        "minLabel": {
+          "text": "MIN",
+          "font": "display", "sizePx": 12, "weight": 600,
+          "letterSpacingPx": 2.64, "textTransform": "uppercase", "color": "black",
+          "anchor": "right edge at x=764, baseline aligned to the hero numeral baseline",
+          "rightEdgeX": 764
+        }
+      }
+    }
+  },
+
+  "data": {
+    "routeColors": {
+      "comment": "Which palette color each route's badge uses. Two routes can share a color (30 and 45 are both yellow); the badge glyph disambiguates.",
+      "N": "blue", "T": "red", "15": "green", "30": "yellow", "45": "yellow"
+    },
+    "rowSchema": {
+      "route": "string id, drawn in the badge",
+      "name": "destination label without the route id",
+      "dir": "direction string for the direction line",
+      "stop": "stop name (not shown in Editorial, used for grouping in other variants)",
+      "walk": "integer minutes to walk to this stop",
+      "arrivals": "ascending array of predicted arrival minutes"
+    },
+    "catchableFilter": {
+      "rule": "An arrival is catchable iff arrivalMinutes >= walkMinutes. Filter the arrivals array to catchable ones BEFORE choosing the hero (arrivals[0]) and secondary (arrivals[1]) values.",
+      "pseudocode": "catchable = arrivals.filter(m => m >= walk); hero = catchable[0]; secondary = catchable[1];",
+      "rationale": "The display silently hides arrivals you physically cannot reach. No strikethroughs or warnings — if you can't make it, it simply isn't shown. The walk time is printed on the secondary line so the logic is trustworthy.",
+      "emptyState": "If catchable is empty, draw '—' as the hero numeral and omit the secondary line."
+    },
+    "pagination": {
+      "rowsPerPage": 3,
+      "rule": "Split the full ordered list of route+direction rows into pages of 3. totalPages = ceil(rows / 3). The last page may have 1–2 rows; bands left empty draw nothing (no separator rule below the last populated band).",
+      "advance": "Advance one page per refresh/wake cycle, or on a ~6s timer if staying awake. Wrap around at the end.",
+      "indicatorMax": "If you have many pages, the vertical square indicator can get tall; cap the rail at a sensible number or switch to a 'n/N' numeric stamp."
+    }
+  },
+
+  "rendering": {
+    "antialiasing": "Render glyphs to black directly. Do NOT post-process antialiased grays with nearest-RGB-color matching — mid-grays map closer to green/blue than to black and will tint your text. If you must quantize, route low-saturation pixels to black/white by luminance and only saturated pixels to the chroma colors.",
+    "subpixel": "No subpixel/LCD font smoothing — that produces colored fringes the panel can't show.",
+    "refresh": "6-color Spectra needs a full panel refresh (no partial). Budget ~10–30s per refresh depending on panel; the design assumes one full page per refresh.",
+    "groundTruth": "Diff your render against /reference/editorial-page-1.png … page-4.png and editorial-stale.png. They are exactly 800×480 and contain only the 6 palette colors."
+  }
+}
