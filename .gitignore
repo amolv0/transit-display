@@ -1,0 +1,25 @@
+# Local credentials and generated device config.
+apps/transit/main/secrets.h
+apps/transit/sd_config.json
+
+# Python local environment and caches.
+.venv/
+__pycache__/
+*.py[cod]
+
+# macOS/editor noise.
+.DS_Store
+
+# ESP-IDF generated output.
+build/
+apps/**/build/
+apps/transit/sdkconfig
+apps/transit/sdkconfig.old
+managed_components/
+dependencies.lock
+*.elf
+*.map
+
+# Local packaging/reference binaries that should not be redistributed.
+*.zip
+reference/*.bin
