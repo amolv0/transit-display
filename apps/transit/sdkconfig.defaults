@@ -1,0 +1,30 @@
+# Target
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash: PhotoPainter has 16MB
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# PSRAM: 8MB octal SPIRAM (framebuffer + protobuf buffers live here)
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+
+# Custom partition table (app + nvs for provisioning/config)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Main task stack headroom for rendering
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+
+# TLS cert bundle for 511 HTTPS
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+
+# WiFi
+CONFIG_ESP_WIFI_ENABLED=y
+
+# FATFS long filenames (config.json has a 4-char extension)
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255

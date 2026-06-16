@@ -1,0 +1,103 @@
+{
+  "address": "250 KING ST",
+  "api_key": "REPLACE_WITH_511_TOKEN",
+  "poll_seconds": 90,
+  "timezone": "PST8PDT,M3.2.0,M11.1.0",
+  "groups": [
+    {
+      "route": "N",
+      "name": "Judah",
+      "color": "BLUE",
+      "dirs": [
+        {
+          "label": "OUTBOUND \u00b7 OCEAN BEACH",
+          "stop_id": "15240",
+          "direction_id": 0,
+          "walk_min": 1
+        },
+        {
+          "label": "INBOUND \u00b7 CALTRAIN",
+          "stop_id": "15239",
+          "direction_id": 1,
+          "walk_min": 1
+        }
+      ]
+    },
+    {
+      "route": "T",
+      "name": "Third",
+      "color": "RED",
+      "dirs": [
+        {
+          "label": "NORTHBOUND \u00b7 CHINATOWN",
+          "stop_id": "17166",
+          "direction_id": 0,
+          "walk_min": 1
+        },
+        {
+          "label": "SOUTHBOUND \u00b7 SUNNYDALE",
+          "stop_id": "17397",
+          "direction_id": 1,
+          "walk_min": 1
+        }
+      ]
+    },
+    {
+      "route": "15",
+      "name": "Bayview Hunters",
+      "color": "GREEN",
+      "dirs": [
+        {
+          "label": "OUTBOUND \u00b7 BAYVIEW",
+          "stop_id": "13163",
+          "direction_id": 0,
+          "walk_min": 2
+        },
+        {
+          "label": "INBOUND \u00b7 DOWNTOWN",
+          "stop_id": "13114",
+          "direction_id": 1,
+          "walk_min": 5
+        }
+      ]
+    },
+    {
+      "route": "30",
+      "name": "Stockton",
+      "color": "YELLOW",
+      "dirs": [
+        {
+          "label": "OUTBOUND \u00b7 PRESIDIO",
+          "stop_id": "18109",
+          "direction_id": 0,
+          "walk_min": 3
+        },
+        {
+          "label": "INBOUND \u00b7 CALTRAIN",
+          "stop_id": "17235",
+          "direction_id": 1,
+          "walk_min": 2
+        }
+      ]
+    },
+    {
+      "route": "45",
+      "name": "Union\u2013Stockton",
+      "color": "YELLOW",
+      "dirs": [
+        {
+          "label": "OUTBOUND \u00b7 MARINA",
+          "stop_id": "18110",
+          "direction_id": 0,
+          "walk_min": 3
+        },
+        {
+          "label": "INBOUND \u00b7 CALTRAIN",
+          "stop_id": "16695",
+          "direction_id": 1,
+          "walk_min": 2
+        }
+      ]
+    }
+  ]
+}
