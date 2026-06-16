@@ -1,0 +1,115 @@
+# nanopb options for gtfs-realtime.proto
+# Constrains string/bytes fields and repeated fields to fixed sizes for embedded use
+
+# FeedMessage -- stream-decode entities via callback (full SF feed has ~1275)
+transit_realtime.FeedMessage.entity                     type:FT_CALLBACK
+
+# FeedHeader
+transit_realtime.FeedHeader.gtfs_realtime_version       max_size:8
+transit_realtime.FeedHeader.feed_version                max_size:32
+
+# FeedEntity
+transit_realtime.FeedEntity.id                          max_size:32
+
+# TripUpdate -- full MUNI trips can list well over 64 upcoming stops
+transit_realtime.TripUpdate.stop_time_update            max_count:256
+
+# TripUpdate.StopTimeUpdate
+transit_realtime.TripUpdate.StopTimeUpdate.stop_id      max_size:10
+
+# TripUpdate.StopTimeUpdate.StopTimeProperties
+transit_realtime.TripUpdate.StopTimeUpdate.StopTimeProperties.assigned_stop_id  max_size:10
+transit_realtime.TripUpdate.StopTimeUpdate.StopTimeProperties.stop_headsign     max_size:64
+
+# TripUpdate.TripProperties
+transit_realtime.TripUpdate.TripProperties.trip_id          max_size:32
+transit_realtime.TripUpdate.TripProperties.start_date       max_size:10
+transit_realtime.TripUpdate.TripProperties.start_time       max_size:10
+transit_realtime.TripUpdate.TripProperties.shape_id         max_size:32
+transit_realtime.TripUpdate.TripProperties.trip_headsign    max_size:64
+transit_realtime.TripUpdate.TripProperties.trip_short_name  max_size:64
+
+# VehiclePosition
+transit_realtime.VehiclePosition.stop_id                max_size:10
+transit_realtime.VehiclePosition.multi_carriage_details  max_count:8
+
+# VehiclePosition.CarriageDetails
+transit_realtime.VehiclePosition.CarriageDetails.id     max_size:16
+transit_realtime.VehiclePosition.CarriageDetails.label  max_size:32
+
+# Alert -- bump so stray alert entities don't abort the whole feed decode
+transit_realtime.Alert.active_period                    max_count:16
+transit_realtime.Alert.informed_entity                  max_count:64
+
+# TripDescriptor
+transit_realtime.TripDescriptor.trip_id                 max_size:32
+transit_realtime.TripDescriptor.route_id                max_size:8
+transit_realtime.TripDescriptor.start_time              max_size:10
+transit_realtime.TripDescriptor.start_date              max_size:10
+
+# TripDescriptor.ModifiedTripSelector
+transit_realtime.TripDescriptor.ModifiedTripSelector.modifications_id   max_size:32
+transit_realtime.TripDescriptor.ModifiedTripSelector.affected_trip_id   max_size:32
+transit_realtime.TripDescriptor.ModifiedTripSelector.start_time         max_size:10
+transit_realtime.TripDescriptor.ModifiedTripSelector.start_date         max_size:10
+
+# VehicleDescriptor
+transit_realtime.VehicleDescriptor.id                   max_size:16
+transit_realtime.VehicleDescriptor.label                max_size:32
+transit_realtime.VehicleDescriptor.license_plate        max_size:16
+
+# EntitySelector
+transit_realtime.EntitySelector.agency_id               max_size:16
+transit_realtime.EntitySelector.route_id                max_size:8
+transit_realtime.EntitySelector.stop_id                 max_size:10
+
+# TranslatedString
+transit_realtime.TranslatedString.translation           max_count:6
+
+# TranslatedString.Translation
+transit_realtime.TranslatedString.Translation.text      max_size:256
+transit_realtime.TranslatedString.Translation.language   max_size:8
+
+# TranslatedImage
+transit_realtime.TranslatedImage.localized_image        max_count:2
+
+# TranslatedImage.LocalizedImage
+transit_realtime.TranslatedImage.LocalizedImage.url         max_size:256
+transit_realtime.TranslatedImage.LocalizedImage.media_type  max_size:32
+transit_realtime.TranslatedImage.LocalizedImage.language    max_size:8
+
+# Shape
+transit_realtime.Shape.shape_id                         max_size:32
+transit_realtime.Shape.encoded_polyline                 max_size:512
+
+# Stop
+transit_realtime.Stop.stop_id                           max_size:10
+transit_realtime.Stop.zone_id                           max_size:16
+transit_realtime.Stop.parent_station                    max_size:10
+transit_realtime.Stop.stop_timezone                     max_size:32
+transit_realtime.Stop.level_id                          max_size:16
+
+# StopSelector
+transit_realtime.StopSelector.stop_id                   max_size:10
+
+# ReplacementStop
+transit_realtime.ReplacementStop.stop_id                max_size:10
+
+# TripModifications
+transit_realtime.TripModifications.selected_trips       max_count:8
+transit_realtime.TripModifications.start_times          max_count:8
+transit_realtime.TripModifications.service_dates        max_count:8
+transit_realtime.TripModifications.modifications        max_count:8
+
+# TripModifications.SelectedTrips
+transit_realtime.TripModifications.SelectedTrips.trip_ids   max_count:16
+transit_realtime.TripModifications.SelectedTrips.trip_ids   max_size:32
+transit_realtime.TripModifications.SelectedTrips.shape_id   max_size:32
+
+# TripModifications.Modification
+transit_realtime.TripModifications.Modification.replacement_stops   max_count:16
+transit_realtime.TripModifications.Modification.service_alert_id    max_size:32
+
+# TripModifications start_times and service_dates (repeated strings)
+transit_realtime.TripModifications.start_times          max_size:10
+transit_realtime.TripModifications.service_dates        max_size:10
